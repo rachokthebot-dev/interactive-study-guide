@@ -42,6 +42,8 @@ anything to look at.
   no drawing inside it.
 - A `draw(params, model)` that renders SVG from the computed values only.
 - Hand-compute two or three outputs and put them in `spec.json` **now**.
+- If the model has a broken state people actually get into, add one or two
+  fix-it scenarios (`references/models.md`). They turn a slider into a task.
 
 See `references/models.md` for the structure and the helpers available.
 

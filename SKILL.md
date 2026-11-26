@@ -93,7 +93,7 @@ my-guide/
   src/
     index.html            hub source, with {{...}} fields filled from course.json
     guide.css             design system. Shared. Rarely edit.
-    helpers.js            SVG + formatting helpers, the stepper. Shared. Don't edit.
+    helpers.js            SVG + formatting helpers, stepper, fix-it scenarios. Shared. Don't edit.
     engine.js             scheduling, question rendering, quiz. Shared. Don't edit.
     chNN/
       meta.json           title, hero, nav, checkpoint anchors
@@ -154,7 +154,7 @@ node verify.mjs http://localhost:8000/chNN-slug.html src/chNN/spec.json
 `verify.mjs` fails on any console error, checks the item bank for authoring bugs
 (no correct answer, two correct answers, a distractor with no explanation, a
 classify row outside its category list), drives every slider to confirm it moves
-its model, answers a checkpoint and reloads to confirm the spaced-recall queue
+its model, checks each fix-it scenario starts broken and is solved by its fix, answers a checkpoint and reloads to confirm the spaced-recall queue
 really brings items back, grades the quiz against a key read from the page's
 own data, and loads the chapter and the hub at 375px to fail on any sideways
 scroll. Most learners open these on a phone; keep wide tables inside

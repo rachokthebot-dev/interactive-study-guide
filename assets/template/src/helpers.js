@@ -91,3 +91,72 @@ function Stepper(host, defs, recompute) {
   });
   return { refresh: values, paint: paint };
 }
+/* ---------- fix-it scenarios -------------------------------------- *
+ * Chips that put a model into a named broken state, a verdict readout
+ * that says whether the learner has fixed it, and a "show me" button
+ * that unlocks only after they have moved a control themselves. The
+ * verdict reads the MODEL (goal(m)), never the slider values, so any
+ * route to a real fix counts.
+ *
+ *   Scenarios(el('ap-foo'), [{
+ *     label: 'Short chip text',
+ *     brief: 'The situation and the target, in a sentence or two.',
+ *     set:   { 'foo-a': 5, 'foo-b': 40 },   // the broken state
+ *     goal:  function (m) { return m.x >= 150; },
+ *     say:   function (m) { return m.x.toFixed(0) + ' / 150'; },  // verdict text
+ *     fix:   { 'foo-a': 28 },               // one known solution
+ *     why:   'Shown once fixed: what the fix teaches. String or function (m).'
+ *   }], function () { return compute(params()); });
+ */
+function Scenarios(host, defs, read) {
+  var box = document.createElement('div');
+  box.className = 'scn';
+  box.innerHTML = '<div class="scn-h"><span class="lbl">Fix it</span>' +
+    defs.map(function (d, i) { return '<button class="scn-chip" data-i="' + i + '">' + d.label + '</button>'; }).join('') +
+    '</div><div class="scn-body" hidden><p class="scn-brief"></p>' +
+    '<button class="btn ghost" data-a="show" disabled title="Try a fix first">Show me</button></div>';
+  host.insertBefore(box, $('.ap-grid', host));
+  var ro = document.createElement('div');
+  ro.className = 'ro verdict'; ro.hidden = true;
+  ro.innerHTML = '<div class="rl">Fix it</div><div class="rv"></div>';
+  $('.ro-grid', host).appendChild(ro);
+
+  var cur = -1, busy = false, show = $('[data-a=show]', box);
+  function apply(vals) {
+    var last;
+    busy = true;
+    Object.keys(vals).forEach(function (id) {
+      last = el(id);
+      if (last.type === 'checkbox') last.checked = !!vals[id]; else last.value = vals[id];
+    });
+    last.dispatchEvent(new Event('input', { bubbles: true }));
+    last.dispatchEvent(new Event('change', { bubbles: true }));
+    busy = false;
+    judge();
+  }
+  function judge() {
+    var d = defs[cur], m = read(), ok = !!d.goal(m);
+    ro.className = 'ro verdict ' + (ok ? 'ok' : 'bad');
+    $('.rv', ro).textContent = d.say ? d.say(m) : ok ? 'Fixed' : 'Not yet';
+    var why = typeof d.why === 'function' ? d.why(m) : d.why;
+    $('.scn-brief', box).innerHTML = ok ? '<strong>Fixed.</strong> ' + why : d.brief;
+  }
+  box.addEventListener('click', function (e) {
+    var c = e.target.closest('.scn-chip');
+    if (c) {
+      cur = +c.dataset.i;
+      box.querySelectorAll('.scn-chip').forEach(function (n) { n.classList.toggle('on', n === c); });
+      $('.scn-body', box).hidden = false; ro.hidden = false; show.disabled = true;
+      apply(defs[cur].set);
+    } else if (e.target.closest('[data-a=show]') && cur >= 0) {
+      apply(defs[cur].fix);
+    }
+  });
+  function tried(e) {
+    if (busy || cur < 0 || box.contains(e.target)) return;
+    show.disabled = false;
+    judge();
+  }
+  host.addEventListener('input', tried);
+  host.addEventListener('change', tried);
+}

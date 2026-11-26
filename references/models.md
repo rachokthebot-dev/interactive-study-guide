@@ -63,6 +63,52 @@ readouts each step is about and fills in live values:
 
 Four or five steps. Each should answer "what do I look at now, and why".
 
+## Fix-it scenarios
+
+A slider with no goal is a toy: the learner wiggles it, nods, and scrolls on.
+A **fix-it scenario** gives the model a job. A chip drops the model into a named
+broken state ("market-order habit", "oversized position"), the brief states a
+target, and a verdict readout turns from clay to olive when the *model* says the
+target is met. Fixing it is retrieval: the learner has to know which lever
+matters and which way to push it.
+
+```js
+Scenarios(el('ap-foo'), [{
+  label: 'Market orders',                       // chip text, 1–3 words
+  brief: 'The situation and the target.',       // shown while broken
+  set:   { 'foo-fill': 100, 'foo-n': 2 },       // the broken state
+  goal:  function (m) { return m.rtPct <= 0.02; },
+  say:   function (m) { return pct(m.rtPct, 1) + ' round trip'; },
+  fix:   { 'foo-fill': 0 },                     // one known solution
+  why:   'Shown once fixed: what the fix teaches.' // string or function (m)
+}], function () { return compute(params()); });
+```
+
+Call it after the `Stepper`. It adds the chip row above the grid and a verdict
+cell to the `.ro-grid`; no markup changes.
+
+- **`goal` reads `m`, never the sliders.** Any honest route to the target
+  counts, including ones you did not think of. If an "honest" route is actually
+  a cheat (raising risk % to make a trade fit), write the goal so the cheat
+  fails it — that is part of the lesson.
+- **The scenario must start broken and `fix` must solve it.** `verify.mjs`
+  checks both, so pick `fix` values by running `compute`, not by eye.
+- **"Show me" unlocks only after the learner moves a control.** The reveal is a
+  worked example for someone who tried, not a skip button.
+- **Only where the fix is a real decision.** "Find the breakeven price" is
+  fine; a scenario whose lever the learner could never choose in life (the
+  weather, the market's reaction) teaches the wrong thing. One or two per
+  chapter, on the models where the broken state is a mistake people make.
+- **Don't change the default state.** Scenarios apply only when a chip is
+  clicked, so the readouts `spec.json` pins at load stay as they were.
+
+## Show the consequence, not just the number
+
+When a model's output has a face in the learner's world, draw that face beside
+the number: the blurred eye chart for −2.0 D, the payslip for a tax rate, the
+spinner for a latency budget. One small panel in the figure, driven by the same
+`m`. The number says how much; the consequence says why it matters.
+
 ## Helpers available
 
 From `helpers.js` — do not redefine these:
@@ -76,6 +122,8 @@ From `helpers.js` — do not redefine these:
 | `line(x1,y1,x2,y2,c,w,dash)` | SVG line |
 | `rect(x,y,w,h,fill,r)` | SVG rect |
 | `svg(viewBox, body)` | wraps a body into a responsive `<svg>` |
+| `Stepper(host, steps, read)` | the numbered walkthrough (above) |
+| `Scenarios(host, defs, read)` | fix-it chips + verdict readout (above) |
 | `AX INK FAINT CLAY CLAYD OAT OLIVE G100` | the palette constants |
 
 Figures are **inline SVG**, not canvas: crisp at any zoom, themeable, and

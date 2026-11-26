@@ -88,6 +88,15 @@
     { t: 'Net the two and you have the policy\'s real effect. The gap between the headline and this number is the whole lesson of Foundation 1.', lit: ['bag-ro-net'], v: function (m) { return kg(m.net) + ' net — ' + pct(m.eff) + ' of the headline'; } },
     { t: 'One more: revenue <strong>falls</strong> once the fee is high enough to change behaviour. A tax that works collects less. You will meet this again in Chapter 7.', lit: ['bag-ro-rev'], v: function (m) { return money(m.revenue) + ' per week'; } }
   ], function () { return compute(params()); });
+  Scenarios(el('ap-bag'), [{
+    label: 'Hit the council target',
+    brief: 'The council wants <strong>150 kg</strong> of plastic saved per week. Hassle cost is 40¢ and 80% of households used their carrier bags as bin liners. A 5¢ fee is on the table. Make the policy hit the target.',
+    set: { 'bag-fee': 5, 'bag-h': 40, 'bag-l': 80 },
+    goal: function (m) { return m.net >= 150000; },
+    say: function (m) { return kg(m.net) + ' of 150 kg'; },
+    fix: { 'bag-fee': 28 },
+    why: function (m) { return 'Each switching household saves 55 g of carrier bags but buys back ' + kg(40 * 0.8) + ' of liners, so the fee has to move far more people than the headline suggests: ' + pct(m.share) + ' of them, for ' + kg(m.net) + ' net.'; }
+  }], function () { return compute(params()); });
   render();
 })();
 

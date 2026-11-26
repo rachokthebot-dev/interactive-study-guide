@@ -133,6 +133,31 @@ if (spec) {
   }
 }
 
+/* ---- 3b. fix-it scenarios ----
+ * Each must start broken, keep "show me" locked until the learner moves a
+ * control, and be solved by its own fix — so no scenario is unsolvable,
+ * pre-solved, or giving the answer away before an attempt. */
+const chips = await p.locator('.scn-chip').all();
+let solved = 0;
+for (const c of chips) {
+  const app = await c.evaluate(n => n.closest('.applet').id);
+  const label = (await c.textContent()).trim();
+  const v = p.locator(`#${app} .ro.verdict`), show = p.locator(`#${app} .scn [data-a=show]`);
+  await c.click();
+  const startsBroken = await v.evaluate(n => n.classList.contains('bad'));
+  const locked = await show.isDisabled();
+  await p.locator(`#${app} .ap-grid input`).first().dispatchEvent('input');
+  const unlocked = await show.isEnabled();
+  await show.click();
+  const fixed = await v.evaluate(n => n.classList.contains('ok'));
+  if (startsBroken && locked && unlocked && fixed) solved++;
+  else console.log(`  FAIL ${app} "${label}": starts broken ${startsBroken}, locked ${locked}, unlocks ${unlocked}, fix works ${fixed}`);
+}
+if (chips.length) {
+  ok(solved === chips.length, `all ${chips.length} fix-it scenario(s) start broken, unlock after a try, and their fix solves them`, solved);
+  await p.reload({ waitUntil: 'load' });
+}
+
 /* ---- 4. the answer path ---- */
 const nCk = await p.evaluate(() => CHAPTER.anchors.length);
 ok((await p.locator('.check:not(#bigquiz)').count()) === nCk, `${nCk} checkpoints mounted`);
