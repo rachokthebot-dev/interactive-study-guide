@@ -22,7 +22,7 @@ your call, in a separate step.
 ## Examples built with this skill
 
 - **[ECN 1A Microeconomics study guide](https://rachokthebot-dev.github.io/econ-1a-study-guide/)** — eleven chapters, UC Davis principles of microeconomics ([source](https://github.com/rachokthebot-dev/econ-1a-study-guide))
-- **[Options Trading, Practically](https://rachokthebot-dev.github.io/options-guide/)** — four chapters on options, Black–Scholes and the Greeks ([source](https://github.com/rachokthebot-dev/options-guide))
+- **[Options Trading, Practically](https://rachokthebot-dev.github.io/options-trading-guide/)** — four chapters on options, Black–Scholes and the Greeks ([source](https://github.com/rachokthebot-dev/options-trading-guide))
 
 ## Install the skill
 
