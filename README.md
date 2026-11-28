@@ -1,7 +1,8 @@
-# interactive-study-guide
+# Interactive Study Guide Generator — a Claude Code skill for building courses with live models and spaced retrieval
 
 A [Claude Code](https://claude.com/claude-code) skill that builds **interactive,
-self-teaching study guides** for any subject.
+self-teaching study guides** for any subject: exam revision, a university course,
+team onboarding, or your own notes turned into something you can practice with.
 
 Not a document with a quiz bolted on. Each chapter is short reading chunks, live
 models the learner can push on, and retrieval checkpoints that interrupt reading
@@ -12,7 +13,18 @@ dependencies, no network calls. Opens from `file://`, works offline, and deploys
 to any static host unchanged. The skill itself never deploys anything; that's
 your call, in a separate step.
 
-## Install
+![A chapter built by the skill: The Five Foundations of Economics, with chapter mastery bar and section chips](docs/screenshots/template-chapter.webp)
+
+| A live model computing MB = MC | A multi-leg options strategy builder |
+|---|---|
+| ![Live marginal-benefit / marginal-cost model with sliders and net-benefit bars](docs/screenshots/live-model.webp) | ![Strategy builder from the options guide, with payoff chart and probability of profit](docs/screenshots/built-options-guide.webp) |
+
+## Examples built with this skill
+
+- **[ECN 1A Microeconomics study guide](https://rachokthebot-dev.github.io/econ-1a-study-guide/)** — eleven chapters, UC Davis principles of microeconomics ([source](https://github.com/rachokthebot-dev/econ-1a-study-guide))
+- **[Options Trading, Practically](https://rachokthebot-dev.github.io/options-guide/)** — four chapters on options, Black–Scholes and the Greeks ([source](https://github.com/rachokthebot-dev/options-guide))
+
+## Install the skill
 
 ```bash
 git clone https://github.com/rachokthebot-dev/interactive-study-guide \
@@ -40,7 +52,7 @@ review before writing the rest.
 - **Export** — copies your outstanding missed items as a prompt to paste back
   into Claude for extra drilling.
 
-## Why it's built this way
+## Why it's built this way: the learning science
 
 | Choice | Evidence |
 |---|---|
@@ -82,6 +94,6 @@ The template is a finished chapter — *The Five Foundations of Economics*, four
 working models, five checkpoints and a quiz. Built for
 [a real course guide](https://rachokthebot-dev.github.io/econ-1a-study-guide/).
 
-## Licence
+## License
 
 MIT.
